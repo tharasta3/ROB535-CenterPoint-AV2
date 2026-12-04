@@ -1,0 +1,57 @@
+diff --git a/pcdet/datasets/argo2/argo2_dataset.py b/pcdet/datasets/argo2/argo2_dataset.py
+index 70e932e..3f42fae 100644
+--- a/pcdet/datasets/argo2/argo2_dataset.py
++++ b/pcdet/datasets/argo2/argo2_dataset.py
+@@ -465,7 +465,7 @@ class Argo2Dataset(DatasetTemplate):
+         categories = set(x.value for x in CompetitionCategories)
+         categories &= set(gts["category"].unique().tolist())
+ 
+-        dataset_dir = Path(argo2_root) / 'sensor' / 'val'
++        dataset_dir = (Path(argo2_root) / 'sensor' / 'val').resolve()
+         cfg = DetectionCfg(
+             dataset_dir=dataset_dir,
+             categories=tuple(sorted(categories)),
+diff --git a/pcdet/datasets/argo2/argo2_utils/so3.py b/pcdet/datasets/argo2/argo2_utils/so3.py
+index f5ec5e0..5c41c86 100644
+--- a/pcdet/datasets/argo2/argo2_utils/so3.py
++++ b/pcdet/datasets/argo2/argo2_utils/so3.py
+@@ -6,7 +6,6 @@ from torch import Tensor
+ from math import pi as PI
+ 
+ 
+-@torch.jit.script
+ def quat_to_mat(quat_wxyz: Tensor) -> Tensor:
+     """Convert scalar first quaternion to rotation matrix.
+ 
+@@ -17,7 +16,7 @@ def quat_to_mat(quat_wxyz: Tensor) -> Tensor:
+         (...,3,3) 3D rotation matrices.
+     """
+     return C.quaternion_to_rotation_matrix(
+-        quat_wxyz, order=C.QuaternionCoeffOrder.WXYZ
++        quat_wxyz
+     )
+ 
+ 
+@@ -32,7 +31,7 @@ def mat_to_quat(mat: Tensor) -> Tensor:
+         (...,4) Scalar first quaternions.
+     """
+     return C.rotation_matrix_to_quaternion(
+-        mat, order=C.QuaternionCoeffOrder.WXYZ
++        mat
+     )
+ 
+ 
+diff --git a/tools/test.py b/tools/test.py
+index 114f988..b58d613 100644
+--- a/tools/test.py
++++ b/tools/test.py
+@@ -127,7 +127,8 @@ def repeat_eval_ckpt(model, test_loader, args, eval_output_dir, logger, ckpt_dir
+ 
+         if cfg.LOCAL_RANK == 0:
+             for key, val in tb_dict.items():
+-                tb_log.add_scalar(key, val, cur_epoch_id)
++                if isinstance(val, (int, float)) and not isinstance(val, bool):
++                    tb_log.add_scalar(key, val, cur_epoch_id)
+ 
+         # record this epoch which has been evaluated
+         with open(ckpt_record_file, 'a') as f:

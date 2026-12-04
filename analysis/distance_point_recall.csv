@@ -1,0 +1,19 @@
+class,stratification,bin,ground_truth,matched,recall
+Regular_vehicle,distance,0–20 m,8315,7913,0.9516536380036079
+Regular_vehicle,distance,20–35 m,8455,7053,0.8341809580130101
+Regular_vehicle,distance,35–51.2 m,7702,6140,0.7971955336276292
+Regular_vehicle,points,1–5,1246,332,0.2664526484751204
+Regular_vehicle,points,6–20,2037,1225,0.6013745704467354
+Regular_vehicle,points,21+,21189,19549,0.9226013497569494
+Pedestrian,distance,0–20 m,3825,2336,0.610718954248366
+Pedestrian,distance,20–35 m,3950,2037,0.5156962025316456
+Pedestrian,distance,35–51.2 m,4255,1991,0.46792009400705054
+Pedestrian,points,1–5,1443,226,0.15661815661815662
+Pedestrian,points,6–20,2980,1262,0.42348993288590603
+Pedestrian,points,21+,7607,4876,0.6409885631655055
+Bicyclist,distance,0–20 m,17,0,0.0
+Bicyclist,distance,20–35 m,29,0,0.0
+Bicyclist,distance,35–51.2 m,36,0,0.0
+Bicyclist,points,1–5,0,0,
+Bicyclist,points,6–20,9,0,0.0
+Bicyclist,points,21+,73,0,0.0

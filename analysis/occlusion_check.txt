@@ -1,0 +1,2 @@
+All archived holdout annotation occluded values (including all categories): {0: 102464}
+No meaningful stratification if constant. Point counts are a sparsity proxy, not an occlusion label.
