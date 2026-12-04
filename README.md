@@ -4,8 +4,8 @@
 
 This is the AV2 training contribution, not the full group project. Four single-stage CenterPoint experiments were trained locally from scratch and evaluated on the same 10 held-out AV2 validation logs (1,570 frames). The expanded training set contains 20 logs / 3,135 frames. The 10-epoch expanded run is the best overall of the four observed runs; the 30-epoch run is also retained.
 
-- `handoff/`: best checkpoint, raw per-frame detections, validation metadata, frame ID → AV2 log/timestamp mapping, YAMLs, commit, patches and environment lock snapshot.
-- `extra_checkpoints/`: expanded 30-epoch checkpoint. Original 1- and 10-epoch small-run checkpoints are not included; their evaluation logs and baseline metadata are retained.
+- `handoff/`: raw per-frame detections, validation metadata, frame ID to AV2 log/timestamp mapping, configurations, OpenPCDet revision, patches, and environment snapshot.
+- `extra_checkpoints/`: directory for the 30-epoch checkpoint. The original small-run checkpoints are not included, but their evaluation logs and baseline metadata are retained.
 - `figures/`: class AP, accuracy vs compute, class imbalance, ten BEV images, training loss, GPU telemetry, recall vs distance and point count.
 - `analysis/`: derived tables, including per-class AP/ATE/ASE/AOE/CDS, training-only and whole-monitoring-interval GPU summaries, epoch losses, and custom diagnostic recall and per-annotation outcomes. `bev_frame_diagnostics.csv` identifies matching outcomes in the existing BEV frames at the diagnostic threshold.
 - `scripts/`: original configuration and plotting scripts plus `finalize_analysis.py` and a reconstructed subset download script. Raw AV2 data, maps and ego poses are not embedded; use the included log lists and download script.
@@ -27,6 +27,17 @@ Training counts (approximate 51.2 m radial filter and vertical bounds): vehicle 
 ### Supplemental diagnostic analysis
 
 `distance_point_recall.csv` uses the 20-log/10-epoch model, predictions with score >= 0.3, target-class ground truth with positive LiDAR point count, radial distance <= 51.2 m and z in [-2, 4] m. Per frame and class, predictions are processed in descending confidence and matched greedily to the nearest unmatched eligible ground-truth XY center within 2 m. Recall is matched GT / eligible GT in each bin; this is a custom diagnostic, not official AV2 AP or a 3D IoU metric. No map ROI filtering is applied. Bin labels on plots are GT counts; empty bins are undefined. Vehicle recall is 95.2% at 0–20 m vs 79.7% at 35–51.2 m; for 1–5 vs 21+ points it is 26.6% vs 92.3%. Pedestrian recall likewise drops with distance and low point count. All 102,464 archived holdout `occluded` values are zero; no meaningful occlusion grouping can be obtained from this field. Point count is a sparsity proxy, not ground-truth occlusion. Large vehicles other than regular vehicles are outside the model's supported categories. Existing BEV images use score >= 0.3 and show boxes, not official AP matches.
+
+## Model Checkpoints
+
+Both trained model checkpoints are available under [GitHub Releases](../../releases/tag/v1.0).
+
+Download and place the files in the following locations:
+
+- `handoff/checkpoint_epoch_10.pth` — 20-log, 10-epoch model (40.10% mAP).
+- `extra_checkpoints/checkpoint_epoch_30.pth` — 20-log, 30-epoch model (38.37% mAP).
+
+The checkpoints are hosted separately due to their file sizes.
 
 ## Reproduction instructions
 
@@ -76,4 +87,4 @@ Use `handoff/holdout_predictions.pkl` and `handoff/frame_index.csv` (or `argo2_i
 
 ## Scope and limitations
 
-This is a restricted single-stage CenterPoint configuration with x/y ±51.2 m, z −2 to 4 m, 0.2 × 0.2 × 0.15 m voxels, batch size 1, one-cycle Adam schedule and three classes; weights were trained from scratch, not transferred from Waymo or nuScenes. Dataset-size comparison also changes optimization steps, and only one seed per run is available. Results are not full AV2 benchmark scores and are not directly comparable with KITTI AP without protocol alignment. Holdout evaluation covered all 1,570 frames with nonempty predictions; frame-level coverage does not by itself establish every detail of evaluator correctness. Cross-dataset zero-shot evaluation, KITTI training, and tracking metrics are not established by this package. The group should merge relevant results, link the reproducible repository in the IEEE-style report, and acknowledge OpenPCDet, the CenterPoint paper, AV2 and assistance according to course policy. Do not commit large checkpoints or raw datasets directly to ordinary Git; share separately or via an appropriate artifact mechanism.
+This is a restricted single-stage CenterPoint configuration with x/y ±51.2 m, z −2 to 4 m, 0.2 × 0.2 × 0.15 m voxels, batch size 1, one-cycle Adam schedule and three classes; weights were trained from scratch, not transferred from Waymo or nuScenes. Dataset-size comparison also changes optimization steps, and only one seed per run is available. Results are not full AV2 benchmark scores and are not directly comparable with KITTI AP without protocol alignment. Holdout evaluation covered all 1,570 frames with nonempty predictions; frame-level coverage does not by itself establish every detail of evaluator correctness. Cross-dataset zero-shot evaluation, KITTI training, and tracking metrics are not established by this package.
